@@ -44,6 +44,11 @@ def _get_binning_groups(
         bins = np.percentile(y_score, quantiles * 100)
     elif strategy == "uniform":
         bins = np.linspace(0.0, 1.0, num_bins)
+    elif 0 < len(y_score) < num_bins:
+        # Each nonempty group contains one score; the rest remain empty.
+        bins = np.concatenate(
+            (np.sort(y_score), np.full(num_bins - len(y_score), np.inf))
+        )
     else:
         bin_groups = np.array_split(y_score, num_bins)
         bins = np.sort(
